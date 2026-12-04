@@ -204,3 +204,11 @@ main > h1 + .post-list { margin-top: var(--space-md); }
 
 
 .masthead .body.no-headline { margin-top: 0; }
+
+/* Post subtitle and source credit */
+.post-subtitle { margin-top: var(--space-xs); max-width: var(--measure); font-size: 1.2rem; line-height: 1.4; color: var(--ink-soft); font-style: italic; }
+.post-source { margin-top: var(--space-sm); }
+.post-source a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.post-source a:hover { border-bottom-color: currentColor; }
+.post .prose ol > li + li { margin-top: var(--space-xs); }
+.post-source-end { max-width: var(--measure); margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--rule); font-size: .95rem; color: var(--ink-soft); }

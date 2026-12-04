@@ -4,8 +4,18 @@ layout: default
 <article class="post">
   <p class="label">{{ page.date | date: '%B %-d, %Y' }}</p>
   <h1>{{ page.title }}</h1>
+  {% if page.subtitle %}<p class="post-subtitle">{{ page.subtitle }}</p>{% endif %}
+  {% if page.source_url %}
+  <p class="post-source label">Originally published on <a href="{{ page.source_url }}">{{ page.source_name | default: 'the web' }}</a></p>
+  {% endif %}
   <div class="prose">
     {{ content }}
   </div>
+  {% if page.source_url %}
+  <p class="post-source-end">
+    This post first appeared on my {{ page.source_name | default: 'blog' }}:
+    <a href="{{ page.source_url }}">{{ page.title }}</a>.
+  </p>
+  {% endif %}
 </article>
 <p class="back label"><a href="{{ '/blog/' | relative_url }}">← All writing</a></p>
