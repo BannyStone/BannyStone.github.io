@@ -2,9 +2,8 @@
 layout: home
 wide: true
 title: About
-tagline: I work on 3D vision for physical-world intelligence.
 ---
 
 I'm a Ph.D. student in Computer Science at Stony Brook University, advised by Dimitris Samaras.
 
-My research interests are **feed-forward 3D reconstruction**, **test-time adaptation** and **online scene reconstruction**: helping models recover 3D structure from images quickly and keep improving as they see more of a scene.
+I work on 3D vision for physical-world intelligence. My research focuses on enabling feed-forward 3D reconstruction models to keep learning at test time, after they are deployed.

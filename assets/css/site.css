@@ -201,3 +201,13 @@ main > h1 + .post-list { margin-top: var(--space-md); }
 .pub-links { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-xs); }
 .pub-links a { text-decoration: none; color: var(--ink); }
 .pub-links a:hover { text-decoration: underline; }
+
+/* Without a headline, the first bio paragraph becomes the lead sentence */
+.masthead .body.lede-first { margin-top: 0; }
+.masthead .body.lede-first > p:first-child {
+  font-size: clamp(1.3rem, 1.1rem + .8vw, 1.65rem);
+  line-height: 1.35;
+  letter-spacing: -.018em;
+  color: var(--ink);
+  text-wrap: balance;
+}
