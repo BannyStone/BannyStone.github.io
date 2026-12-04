@@ -12,7 +12,7 @@ permalink: /research/
 {% assign earlier = site.data.publications | where: "earlier", true %}
 
 <section class="research">
-  <h2 class="label">Publications</h2>
+  <h2 class="label">Selected publications and preprints</h2>
   {% include pub-list.html pubs=current me=me %}
 </section>
 

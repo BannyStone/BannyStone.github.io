@@ -5,13 +5,16 @@ Jekyll site served by GitHub Pages.
 - Edit the homepage: `index.md`
 - Site settings and links: `_config.yml`
 - New blog post: add `_posts/YYYY-MM-DD-title.md`
-- Styles: `assets/css/style.css`
+- Styles: `assets/css/site.css`
 
 Push to `main` and GitHub rebuilds the site automatically.
 
 ## Homepage photo
 Put a photo at `assets/img/hero.jpg` and set `hero_image: /assets/img/hero.jpg` in `_config.yml`.
 It appears to the left of your intro and fades out at the bottom.
+
+## CV
+The CV tab opens `assets/Lei_Zhou_CV.pdf`. To update it, replace that file with the new PDF.
 
 ## Local preview
 ```

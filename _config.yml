@@ -25,6 +25,8 @@ nav:
     url: /research/
   - title: Writing
     url: /blog/
+  - title: CV
+    url: /assets/Lei_Zhou_CV.pdf   # replace this file to update the CV
 
 markdown: kramdown
 permalink: /blog/:year/:month/:title/

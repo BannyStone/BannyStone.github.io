@@ -61,21 +61,3 @@
       url: https://link.springer.com/chapter/10.1007/978-3-030-87234-2_33
     - label: Code
       url: https://github.com/cvlab-stonybrook/LSAE
-
-- title: Adaptive Pyramid Context Network for Semantic Segmentation
-  authors: Junjun He, Zhongying Deng, Lei Zhou, Yali Wang, Yu Qiao
-  venue: CVPR
-  year: 2019
-  earlier: true
-  links:
-    - label: Paper
-      url: https://openaccess.thecvf.com/content_CVPR_2019/html/He_Adaptive_Pyramid_Context_Network_for_Semantic_Segmentation_CVPR_2019_paper.html
-
-- title: Temporal Hallucinating for Action Recognition with Few Still Images
-  authors: Yali Wang, Lei Zhou, Yu Qiao
-  venue: CVPR
-  year: 2018
-  earlier: true
-  links:
-    - label: Paper
-      url: https://openaccess.thecvf.com/content_cvpr_2018/html/Wang_Temporal_Hallucinating_for_CVPR_2018_paper.html
