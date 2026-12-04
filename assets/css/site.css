@@ -190,7 +190,7 @@ canvas[data-kerr].is-dragging { cursor: grabbing; }
 
 /* Post lists */
 main > h1 + .post-list { margin-top: var(--space-md); }
-.post-list { list-style: none; padding: 0; max-width: var(--measure); }
+.post-list { list-style: none; padding: 0; }
 .post-list li {
   display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md);
   padding-block: var(--space-xs);
@@ -251,7 +251,9 @@ main > h1 + .post-list { margin-top: var(--space-md); }
 .post-source-end { max-width: var(--measure); margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--rule); font-size: .95rem; color: var(--ink-soft); }
 
 /* Research page */
-.research { margin-top: var(--space-lg); max-width: var(--measure); }
+.research { margin-top: var(--space-lg); }
+/* Rows span the page; long lines of text stay at a readable length. */
+.pub-title, .pub-authors, .pub-tldr { max-width: 48rem; }
 .research h2 { margin-bottom: var(--space-sm); }
 
 /* Phones: tighten header spacing so tabs, toggle and name stay on one line */
