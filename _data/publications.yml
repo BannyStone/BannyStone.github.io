@@ -21,6 +21,8 @@
   links:
     - label: Paper
       url: https://arxiv.org/abs/2604.03878
+    - label: Code
+      url: https://github.com/cvlab-stonybrook/TCO
   tldr: >-
     Instead of re-training multi-view transformers such as VGGT and π³, cast geometric and camera
     priors as constraints in a test-time, low-rank optimization of the model.
