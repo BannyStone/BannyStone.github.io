@@ -13,9 +13,6 @@ Push to `main` and GitHub rebuilds the site automatically.
 Put a photo at `assets/img/hero.jpg` and set `hero_image: /assets/img/hero.jpg` in `_config.yml`.
 It appears to the left of your intro and fades out at the bottom.
 
-## CV
-The CV tab opens `assets/Lei_Zhou_CV.pdf`. To update it, replace that file with the new PDF.
-
 ## Local preview
 ```
 ./_local/serve.sh
