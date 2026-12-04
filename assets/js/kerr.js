@@ -13,6 +13,10 @@
 // textures (the first two disk crossings of every pixel); each frame then only
 // recolors those hits with the swirling disk. Without float textures, it traces
 // every frame at a lower resolution instead.
+//
+// In light mode the picture becomes a white hole on a white sky with dark stars:
+// lightness is inverted while hues are kept, and the disk's swirl runs backward in
+// time (a white hole is a black hole played in reverse), so matter unwinds outward.
 (function () {
   var canvas = document.querySelector('canvas[data-kerr]');
   if (!canvas) return;
@@ -24,6 +28,7 @@
     'precision highp float;',
     'uniform vec2 uRes;',
     'uniform float uTime;',
+    'uniform float uLight;',           // 0 = black hole (dark mode), 1 = white hole (light mode)
     'const float M = 0.5;',            // mass: the horizon of a non-spinning hole would be at r = 1
     'const float A = 0.45;',           // spin parameter a = 0.9 M
     'const float RP = 0.71794;',       // outer horizon  r+ = M + sqrt(M^2 - a^2)
@@ -130,16 +135,21 @@
     '  if (hitA.w > 1.5){ vec4 d = disk(hitB.xyz); col += (1.0 - alpha) * d.rgb; alpha += (1.0 - alpha) * d.a; }',
     '  if (hitB.w > 0.5) alpha = 1.0;',
     '  col = 1.0 - exp(-col * 1.4);',
-    // Soft round patch of dark space with faint stars, so it reads on light and dark pages.
+    // Soft round patch of dark space with faint stars (pure white sky once inverted in light mode).
     '  float ru = length(uv);',
     '  float space = 1.0 - smoothstep(0.34, 0.5, ru);',
     '  vec2 sp = gl_FragCoord.xy / uRes.y * 260.0;',
     '  float star = step(0.996, hash(floor(sp))) * hash(floor(sp) + 7.0);',
-    '  vec3 bg = vec3(0.035, 0.035, 0.045) + vec3(0.8) * star * (1.0 - alpha);',
+    '  vec3 bg = vec3(0.035, 0.035, 0.045) * (1.0 - uLight) + vec3(0.8) * star * (1.0 - alpha);',
     '  col = col + (1.0 - alpha) * bg * space;',
     '  alpha = alpha + (1.0 - alpha) * space;',
     '  float fade = 1.0 - smoothstep(0.42, 0.5, ru);',
-    '  return vec4(col * fade, alpha * fade);',
+    '  vec4 o = vec4(col * fade, alpha * fade);',
+    // White hole: invert lightness but keep hue (invert, then rotate hue 180 degrees).
+    '  vec3 c = clamp(o.rgb / max(o.a, 1e-4), 0.0, 1.0);',
+    '  vec3 inv = 1.0 - c;',
+    '  inv = max(inv.r, max(inv.g, inv.b)) + min(inv.r, min(inv.g, inv.b)) - inv;',
+    '  return mix(o, vec4(inv * o.a, o.a), uLight);',
     '}'
   ].join('\n');
 
@@ -165,6 +175,7 @@
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr)); return null; }
     return { p: pr, uRes: gl.getUniformLocation(pr, 'uRes'), uTime: gl.getUniformLocation(pr, 'uTime'),
+             uLight: gl.getUniformLocation(pr, 'uLight'),
              uA: gl.getUniformLocation(pr, 'uA'), uB: gl.getUniformLocation(pr, 'uB') };
   }
 
@@ -251,16 +262,43 @@
   }
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var start = performance.now();
+
+  // --- Light/dark: follow the site's theme toggle, or the system setting ---------
+  var root = document.documentElement;
+  var darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function isLight() {
+    var t = root.getAttribute('data-theme');
+    if (t === 'light' || t === 'dark') return t === 'light';
+    return !(darkMq && darkMq.matches);
+  }
+  var darkLabel = canvas.getAttribute('aria-label') || '';
+  var lightLabel = 'An animated white hole, a spinning black hole run backward in time: ' +
+    'its disk drawn in warm ink, unwinding outward, on a white sky with dark stars';
+  function label() { canvas.setAttribute('aria-label', lightTarget ? lightLabel : darkLabel); }
+  var lightTarget = isLight() ? 1 : 0, light = lightTarget;
+  label();
+  function onTheme() { lightTarget = isLight() ? 1 : 0; if (reduceMotion) light = lightTarget; label(); kick(); }
+  new MutationObserver(onTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', onTheme);
+
+  // The disk clock runs forward for the black hole and backward for the white hole,
+  // easing through zero when the theme switches.
+  var clock = 8.0, prev = null;
   function render(now) {
     resize();
-    var t = reduceMotion ? 8.0 : (now - start) / 1000;
+    var dt = prev === null ? 0 : Math.min((now - prev) / 1000, 0.1);
+    prev = now;
+    if (light !== lightTarget) {
+      light += Math.sign(lightTarget - light) * Math.min(Math.abs(lightTarget - light), dt / 0.6);
+    }
+    if (!reduceMotion) clock += dt * (1 - 2 * light);
+    var t = clock;
     if (bakeType) {
       if (baked < BAKE_SLICES) { bakeStep(); if (baked < BAKE_SLICES) return false; }
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(show.p);
-      gl.uniform2f(show.uRes, W, H); gl.uniform1f(show.uTime, t);
+      gl.uniform2f(show.uRes, W, H); gl.uniform1f(show.uTime, t); gl.uniform1f(show.uLight, light);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, targets[0].tex); gl.uniform1i(show.uA, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, targets[1].tex); gl.uniform1i(show.uB, 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -268,7 +306,7 @@
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(direct.p);
-      gl.uniform2f(direct.uRes, W, H); gl.uniform1f(direct.uTime, t);
+      gl.uniform2f(direct.uRes, W, H); gl.uniform1f(direct.uTime, t); gl.uniform1f(direct.uLight, light);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     canvas.classList.add('is-ready');
