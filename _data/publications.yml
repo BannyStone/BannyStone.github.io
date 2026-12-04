@@ -1,0 +1,26 @@
+# Publications shown on the homepage, newest first.
+# Fields: short (optional nickname), title, authors, venue, year, links (label: url), tldr (optional)
+- short: BootCon
+  title: "Bootstrap Once, Then Update Conservatively: Simplifying State-based Online 3D Reconstruction"
+  authors: Lei Zhou, Haoyu Wu, Akshat Dave, Dimitris Samaras
+  venue: arXiv
+  year: 2026
+  links:
+    - label: Paper
+      url: https://arxiv.org/abs/2611.39108
+  tldr: >-
+    Bootstrap the scene memory with a full-weight first update, then keep updating it with a small,
+    constant weight set by the ratio of training to inference context length. This simple rule beats
+    prior adaptive-weight methods on every task.
+
+- short: TCO
+  title: Learning 3D Reconstruction with Priors in Test Time
+  authors: Lei Zhou, Haoyu Wu, Akshat Dave, Dimitris Samaras
+  venue: CVPR
+  year: 2026
+  links:
+    - label: Paper
+      url: https://arxiv.org/abs/2604.03878
+  tldr: >-
+    Instead of re-training multi-view transformers such as VGGT and π³, cast geometric and camera
+    priors as constraints in a test-time, low-rank optimization of the model.

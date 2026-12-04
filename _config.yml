@@ -8,7 +8,7 @@ baseurl: ""
 email: ""
 github_username: BannyStone
 linkedin: ""
-scholar: ""
+scholar: "https://scholar.google.com/citations?user=AdsoCBgAAAAJ"
 
 # Optional photo shown beside your intro on the homepage, e.g. /assets/img/hero.jpg
 hero_image: ""

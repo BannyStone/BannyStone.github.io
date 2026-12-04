@@ -2,11 +2,11 @@
 layout: home
 wide: true
 title: About
-tagline: One sentence about what you do.
+tagline: I work on 3D vision for physical-world intelligence.
 ---
 
-Write a short paragraph about your current work: where you are, what you build or study, and one or two things you're proud of. Add [links](https://github.com/BannyStone) to projects inline, the way you'd mention them in conversation.
+I'm a Ph.D. student in Computer Science at Stony Brook University, advised by Dimitris Samaras.
 
-A second paragraph about your background — where you studied, past roles, a notable result.
+My research interests are **feed-forward 3D reconstruction**, **test-time adaptation** and **online scene reconstruction**: helping models recover 3D structure from images quickly and keep improving as they see more of a scene.
 
-A third, more personal paragraph: hobbies, side interests, anything that makes you you.
+Earlier, I worked on self-supervised learning for medical imaging. As an intern at TikTok, I fine-tuned LLM agents with reinforcement learning.
