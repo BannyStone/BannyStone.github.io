@@ -16,6 +16,7 @@ layout: default
     {% if site.hero_animation and site.hero_animation != "" %}
     {% case site.hero_animation %}
       {% when "threebody" %}{% assign anim_label = "An animated three-body system: three stars moving chaotically under each other's gravity." %}
+      {% when "kerr" %}{% assign anim_label = "An animated spinning black hole: a glowing accretion disk bent around a lopsided shadow by the hole's spin." %}
       {% when "blackhole" %}{% assign anim_label = "An animated black hole: a glowing accretion disk whose light bends over and under the dark shadow." %}
     {% endcase %}
     <canvas data-{{ site.hero_animation }} role="img" aria-label="{{ anim_label }}"></canvas>
