@@ -3,6 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Apply a saved light/dark choice before the page paints; otherwise follow the system.
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&display=swap">
@@ -26,7 +36,13 @@
           {% endif %}
         {% endfor %}
       </nav>
-      <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <div class="header-right">
+        <button class="theme-toggle" type="button" aria-label="Switch between light and dark mode" title="Switch between light and dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        </button>
+        <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      </div>
     </header>
 
     <main>
@@ -45,5 +61,34 @@
       <span class="label">© {{ 'now' | date: '%Y' }} {{ site.author }}</span>
     </footer>
   </div>
+  <script>
+    // Light/dark toggle. Picking the same mode as the system forgets the choice,
+    // so the site goes back to following the system setting.
+    (function () {
+      var btn = document.querySelector('.theme-toggle');
+      if (!btn) return;
+      var root = document.documentElement;
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      function system() { return mq.matches ? 'dark' : 'light'; }
+      function current() { return root.getAttribute('data-theme') || system(); }
+      function label() {
+        var next = current() === 'dark' ? 'light' : 'dark';
+        btn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+        btn.title = 'Switch to ' + next + ' mode';
+      }
+      btn.addEventListener('click', function () {
+        var next = current() === 'dark' ? 'light' : 'dark';
+        try {
+          if (next === system()) { root.removeAttribute('data-theme'); localStorage.removeItem('theme'); }
+          else { root.setAttribute('data-theme', next); localStorage.setItem('theme', next); }
+        } catch (e) {
+          root.setAttribute('data-theme', next);
+        }
+        label();
+      });
+      if (mq.addEventListener) mq.addEventListener('change', label);
+      label();
+    })();
+  </script>
 </body>
 </html>

@@ -27,15 +27,27 @@
   --ink-soft: #55554e;
   --ink-faint: #8b8b83;
   --rule: #e7e7e1;
+  color-scheme: light;
 }
+/* Dark colors: follow the system unless the visitor picked light with the toggle,
+   or use them whenever the visitor picked dark. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #0b0b0b;
     --ink: #f0efec;
     --ink-soft: #a6a5a2;
     --ink-faint: #76756f;
     --rule: #2b2a29;
+    color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --paper: #0b0b0b;
+  --ink: #f0efec;
+  --ink-soft: #a6a5a2;
+  --ink-faint: #76756f;
+  --rule: #2b2a29;
+  color-scheme: dark;
 }
 @media (prefers-reduced-motion: reduce) { :root { --duration: 1ms; } }
 
@@ -102,7 +114,27 @@ main { flex: 1; }
   text-transform: uppercase;
   text-decoration: none;
 }
-.wordmark { margin-left: auto; font-weight: 600; font-size: .95rem; color: var(--ink); }
+.wordmark { font-weight: 600; font-size: .95rem; color: var(--ink); }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-md); }
+
+/* Light / dark toggle: shows a moon in light mode and a sun in dark mode */
+.theme-toggle {
+  display: inline-grid; place-items: center;
+  width: 2rem; height: 2rem; margin: -.5rem 0;
+  padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--ink-soft); cursor: pointer;
+  transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+.theme-toggle:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.theme-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.theme-toggle svg { width: 1.05rem; height: 1.05rem; }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+}
 nav { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
 .nav-link { color: var(--ink-soft); padding-block: .15em; border-bottom: 1px solid transparent; }
 .nav-link:hover { color: var(--ink); }
