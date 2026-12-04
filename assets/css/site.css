@@ -15,7 +15,7 @@
   --space-2xl: 6.5rem;
 
   --measure: 33rem;
-  --list-measure: 46rem;   /* Research and Writing lists: wider than prose, well short of the page */
+  --list-measure: 61.8%;   /* Research and Writing lists: golden ratio of the page width (1 / 1.618) */
   --page-max: 62rem;
   --page-wide: 84rem;
   --page-pad: clamp(1rem, .6rem + 2.6vw, 3rem);
@@ -253,6 +253,8 @@ main > h1 + .post-list { margin-top: var(--space-md); }
 
 /* Research page */
 .research { margin-top: var(--space-lg); max-width: var(--list-measure); }
+/* Narrow screens: a golden-ratio column would be too cramped, so use the full width. */
+@media (max-width: 56rem) { .research, .post-list { max-width: none; } }
 .research h2 { margin-bottom: var(--space-sm); }
 
 /* Phones: tighten header spacing so tabs, toggle and name stay on one line */
