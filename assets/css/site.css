@@ -103,7 +103,7 @@ main { flex: 1; }
   text-decoration: none;
 }
 .wordmark { font-weight: 600; }
-nav { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
+nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
 .nav-link { color: var(--ink-soft); padding-block: .15em; border-bottom: 1px solid transparent; }
 .nav-link:hover { color: var(--ink); }
 .nav-link[aria-current="page"] { color: var(--ink); border-bottom-color: currentColor; }
@@ -202,3 +202,14 @@ main > h1 + .post-list { margin-top: var(--space-md); }
 .pub-links a { text-decoration: none; color: var(--ink); }
 .pub-links a:hover { text-decoration: underline; }
 
+
+/* Homepage: the name replaces the corner wordmark, in the same small spaced capitals */
+.masthead h1.name-mark {
+  font-family: var(--font-ui);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.masthead h1.name-mark + .body { margin-top: var(--space-sm); }
