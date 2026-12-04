@@ -6,7 +6,7 @@ layout: default
 <section class="masthead{% if has_image %} has-image{% endif %}">
   <div class="words">
     {% if page.tagline %}<h1>{{ page.tagline }}</h1>{% endif %}
-    <div class="prose body{% unless page.tagline %} lede-first{% endunless %}">
+    <div class="prose body">
       {{ content }}
     </div>
   </div>

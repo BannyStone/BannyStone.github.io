@@ -2,6 +2,7 @@
 layout: home
 wide: true
 title: About
+tagline: Lei Zhou
 ---
 
 I'm a Ph.D. student in Computer Science at Stony Brook University, advised by Dimitris Samaras.
