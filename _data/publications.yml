@@ -1,5 +1,6 @@
-# Publications shown on the homepage, newest first.
-# Fields: short (optional nickname), title, authors, venue, year, links (label: url), tldr (optional)
+# Publications shown on the Research page, newest first.
+# Fields: short (optional nickname), title, authors, venue, year, links (label: url), tldr (optional),
+# earlier (optional: true lists it under "Earlier publications")
 - short: BootCon
   title: "Bootstrap Once, Then Update Conservatively: Simplifying State-based Online 3D Reconstruction"
   authors: Lei Zhou, Haoyu Wu, Akshat Dave, Dimitris Samaras
@@ -26,3 +27,55 @@
   tldr: >-
     Instead of re-training multi-view transformers such as VGGT and π³, cast geometric and camera
     priors as constraints in a test-time, low-rank optimization of the model.
+
+# Earlier work (shown under "Earlier publications").
+- title: Token Sparsification for Faster Medical Image Segmentation
+  authors: Lei Zhou, Huidong Liu, Joseph Bae, Junjun He, Dimitris Samaras, Prateek Prasanna
+  venue: IPMI
+  year: 2023
+  earlier: true
+  links:
+    - label: Paper
+      url: https://arxiv.org/abs/2303.06522
+    - label: Code
+      url: https://github.com/cvlab-stonybrook/TokenSparse-for-MedSeg
+
+- title: Self Pre-training with Masked Autoencoders for Medical Image Classification and Segmentation
+  authors: Lei Zhou, Huidong Liu, Joseph Bae, Junjun He, Dimitris Samaras, Prateek Prasanna
+  venue: ISBI
+  year: 2023
+  earlier: true
+  links:
+    - label: Paper
+      url: https://arxiv.org/abs/2203.05573
+    - label: Code
+      url: https://github.com/cvlab-stonybrook/SelfMedMAE
+
+- title: Chest Radiograph Disentanglement for COVID-19 Outcome Prediction
+  authors: Lei Zhou, Joseph Bae, Huidong Liu, Gagandeep Singh, Jeremy Green, Dimitris Samaras, et al.
+  venue: MICCAI
+  year: 2021
+  earlier: true
+  links:
+    - label: Paper
+      url: https://link.springer.com/chapter/10.1007/978-3-030-87234-2_33
+    - label: Code
+      url: https://github.com/cvlab-stonybrook/LSAE
+
+- title: Adaptive Pyramid Context Network for Semantic Segmentation
+  authors: Junjun He, Zhongying Deng, Lei Zhou, Yali Wang, Yu Qiao
+  venue: CVPR
+  year: 2019
+  earlier: true
+  links:
+    - label: Paper
+      url: https://openaccess.thecvf.com/content_CVPR_2019/html/He_Adaptive_Pyramid_Context_Network_for_Semantic_Segmentation_CVPR_2019_paper.html
+
+- title: Temporal Hallucinating for Action Recognition with Few Still Images
+  authors: Yali Wang, Lei Zhou, Yu Qiao
+  venue: CVPR
+  year: 2018
+  earlier: true
+  links:
+    - label: Paper
+      url: https://openaccess.thecvf.com/content_cvpr_2018/html/Wang_Temporal_Hallucinating_for_CVPR_2018_paper.html
