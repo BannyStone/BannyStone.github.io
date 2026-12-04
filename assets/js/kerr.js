@@ -17,6 +17,10 @@
 // In light mode the picture becomes a white hole on a white sky with dark stars:
 // lightness is inverted while hues are kept, and the disk's swirl runs backward in
 // time (a white hole is a black hole played in reverse), so matter unwinds outward.
+//
+// Drag to rotate the view. Turning around the spin axis needs no new tracing: the
+// spacetime is symmetric about that axis, so it only shifts the disk's angle.
+// Tilting the camera re-traces every light path, at a lower resolution if needed.
 (function () {
   var canvas = document.querySelector('canvas[data-kerr]');
   if (!canvas) return;
@@ -29,6 +33,8 @@
     'uniform vec2 uRes;',
     'uniform float uTime;',
     'uniform float uLight;',           // 0 = black hole (dark mode), 1 = white hole (light mode)
+    'uniform float uElev;',            // camera elevation above the disk plane (radians)
+    'uniform float uAzim;',            // camera angle around the spin axis (radians)
     'const float M = 0.5;',            // mass: the horizon of a non-spinning hole would be at r = 1
     'const float A = 0.45;',           // spin parameter a = 0.9 M
     'const float RP = 0.71794;',       // outer horizon  r+ = M + sqrt(M^2 - a^2)
@@ -56,8 +62,8 @@
     'float Fq(vec3 x, vec3 p){ float f; vec3 l; metric(x, f, l); float q = 1.0 + dot(l, p); return f * q * q; }',
     '',
     'vec3 cameraRay(vec2 uv, out vec3 ro){',
-    '  float elev = 0.17, D = 26.0;',
-    '  ro = D * vec3(0.0, -cos(elev), sin(elev));',
+    '  float D = 26.0;',
+    '  ro = D * vec3(0.0, -cos(uElev), sin(uElev));',
     '  vec3 fw = normalize(-ro);',
     '  vec3 right = normalize(cross(fw, vec3(0.0, 0.0, 1.0)));',
     '  vec3 up = cross(right, fw);',
@@ -112,7 +118,7 @@
     'vec4 disk(vec3 h){',
     '  float r = h.x, phi = h.y, dop = h.z;',
     '  float omega = 1.6 * pow(r, -1.5);',
-    '  float sw = mod(phi - omega * uTime, 6.2831853);',
+    '  float sw = mod(phi + uAzim - omega * uTime, 6.2831853);',
     // Blend two noise samples a full turn apart so the pattern has no seam.
     '  vec2 q = vec2(r * 2.2, 0.0);',
     '  float s1 = fbm(vec2(q.x * 1.3, sw * 3.0 + q.x * 0.6));',
@@ -138,8 +144,13 @@
     // Soft round patch of dark space with faint stars (pure white sky once inverted in light mode).
     '  float ru = length(uv);',
     '  float space = 1.0 - smoothstep(0.34, 0.5, ru);',
-    '  vec2 sp = gl_FragCoord.xy / uRes.y * 260.0;',
-    '  float star = step(0.996, hash(floor(sp))) * hash(floor(sp) + 7.0);',
+    // Stars live on the sky sphere, so they turn with the view (they are not lensed).
+    '  vec3 ro; vec3 sd = cameraRay(uv, ro);',
+    '  float ca = cos(uAzim), sa = sin(uAzim);',
+    '  sd.xy = mat2(ca, sa, -sa, ca) * sd.xy;',
+    '  vec3 cell = floor(sd * 430.0);',
+    '  float hs = hash(cell.xy + cell.z * vec2(17.13, -31.71));',
+    '  float star = step(0.996, hs) * hash(cell.yx + cell.z * vec2(5.31, 9.17) + 7.0);',
     '  vec3 bg = vec3(0.035, 0.035, 0.045) * (1.0 - uLight) + vec3(0.8) * star * (1.0 - alpha);',
     '  col = col + (1.0 - alpha) * bg * space;',
     '  alpha = alpha + (1.0 - alpha) * space;',
@@ -176,6 +187,7 @@
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr)); return null; }
     return { p: pr, uRes: gl.getUniformLocation(pr, 'uRes'), uTime: gl.getUniformLocation(pr, 'uTime'),
              uLight: gl.getUniformLocation(pr, 'uLight'),
+             uElev: gl.getUniformLocation(pr, 'uElev'), uAzim: gl.getUniformLocation(pr, 'uAzim'),
              uA: gl.getUniformLocation(pr, 'uA'), uB: gl.getUniformLocation(pr, 'uB') };
   }
 
@@ -225,12 +237,47 @@
   }
   if (!bakeType) { direct = program(DIRECT); if (!direct) { giveUp(); return; } }
 
+  // --- View: drag to rotate ----------------------------------------------------
+  var ELEV0 = 0.17, ELEV_MAX = 1.45;
+  canvas.title = 'Drag to rotate, double-click to reset';
+  var elev = ELEV0, azim = 0, velE = 0, velA = 0, dragging = false, px = 0, py = 0, lastMove = 0;
+  var tracedElev = null;       // elevation the baked light paths were traced for
+  function interacting() { return dragging || Math.abs(velE) > 1e-4 || Math.abs(velA) > 1e-4; }
+  function turn(dx, dy) {
+    var k = 2.4 / Math.max(canvas.clientWidth, 1);   // a full-width drag turns ~140 degrees
+    azim -= dx * k;
+    elev = Math.max(-ELEV_MAX, Math.min(ELEV_MAX, elev + dy * k));
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    dragging = true; px = e.clientX; py = e.clientY; velE = velA = 0; lastMove = performance.now();
+    canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-dragging'); kick();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var now = performance.now(), dx = e.clientX - px, dy = e.clientY - py, dt = Math.max(now - lastMove, 1);
+    px = e.clientX; py = e.clientY; lastMove = now;
+    var e0 = elev, a0 = azim;
+    turn(dx, dy);
+    velA = 0.6 * velA + 0.4 * (azim - a0) / dt; velE = 0.6 * velE + 0.4 * (elev - e0) / dt;   // radians per ms
+    kick();
+  });
+  function release() {
+    if (!dragging) return;
+    dragging = false; canvas.classList.remove('is-dragging');
+    if (performance.now() - lastMove > 80 || reduceMotion) velA = velE = 0;   // let go without flicking
+    kick();
+  }
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('dblclick', function () { elev = ELEV0; azim = 0; velA = velE = 0; kick(); });
+
   // --- Sizing ------------------------------------------------------------------
   var MAX_PX = bakeType ? 760 : 360;      // tracing every frame is expensive: keep it small
   var W = 0, H = 0, targets = null, baked = 0, BAKE_SLICES = 6;
+  var dragScale = 1, slowFrames = 0;      // lower the resolution while tilting if frames are slow
   function resize() {
     var w = canvas.clientWidth, h = canvas.clientHeight;
-    var scale = Math.min(window.devicePixelRatio || 1, 1.5, MAX_PX / Math.max(w, h, 1));
+    var scale = Math.min(window.devicePixelRatio || 1, 1.5, MAX_PX / Math.max(w, h, 1)) * dragScale;
     var nw = Math.max(1, Math.round(w * scale)), nh = Math.max(1, Math.round(h * scale));
     if (nw === W && nh === H) return;
     W = nw; H = nh; canvas.width = W; canvas.height = H;
@@ -254,6 +301,7 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, targets[pair[1]].fb);
       gl.useProgram(pair[0].p);
       gl.uniform2f(pair[0].uRes, W, H);
+      gl.uniform1f(pair[0].uElev, elev);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     });
     gl.disable(gl.SCISSOR_TEST);
@@ -262,6 +310,7 @@
   }
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var everShown = false;
 
   // --- Light/dark: follow the site's theme toggle, or the system setting ---------
   var root = document.documentElement;
@@ -285,7 +334,6 @@
   // easing through zero when the theme switches.
   var clock = 8.0, prev = null;
   function render(now) {
-    resize();
     var dt = prev === null ? 0 : Math.min((now - prev) / 1000, 0.1);
     prev = now;
     if (light !== lightTarget) {
@@ -293,12 +341,31 @@
     }
     if (!reduceMotion) clock += dt * (1 - 2 * light);
     var t = clock;
+    // Coast after a flick, slowing down smoothly.
+    if (!dragging && (velA || velE)) {
+      var ms = dt * 1000, decay = Math.exp(-ms / 350);
+      azim += velA * ms; elev = Math.max(-ELEV_MAX, Math.min(ELEV_MAX, elev + velE * ms));
+      velA *= decay; velE *= decay;
+      if (Math.abs(velA) < 1e-4 && Math.abs(velE) < 1e-4) velA = velE = 0;
+    }
+    // Pick the resolution: drop it while tilting if frames are slow, restore it afterwards.
+    if (interacting() && dt > 0.045) { if (++slowFrames > 2 && dragScale > 0.35) { dragScale *= 0.7; slowFrames = 0; } }
+    else slowFrames = 0;
+    if (!interacting()) dragScale = 1;
+    resize();
     if (bakeType) {
-      if (baked < BAKE_SLICES) { bakeStep(); if (baked < BAKE_SLICES) return false; }
+      if (!everShown) {                    // first time: spread the tracing over a few frames
+        if (baked < BAKE_SLICES) { bakeStep(); if (baked < BAKE_SLICES) return false; }
+        tracedElev = elev;
+      } else if (baked < BAKE_SLICES || elev !== tracedElev) {
+        baked = 0; while (baked < BAKE_SLICES) bakeStep();   // re-trace everything now
+        tracedElev = elev;
+      }
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(show.p);
       gl.uniform2f(show.uRes, W, H); gl.uniform1f(show.uTime, t); gl.uniform1f(show.uLight, light);
+      gl.uniform1f(show.uElev, elev); gl.uniform1f(show.uAzim, azim);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, targets[0].tex); gl.uniform1i(show.uA, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, targets[1].tex); gl.uniform1i(show.uB, 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -307,9 +374,10 @@
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(direct.p);
       gl.uniform2f(direct.uRes, W, H); gl.uniform1f(direct.uTime, t); gl.uniform1f(direct.uLight, light);
+      gl.uniform1f(direct.uElev, elev); gl.uniform1f(direct.uAzim, azim);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    canvas.classList.add('is-ready');
+    canvas.classList.add('is-ready'); everShown = true;
     return true;
   }
 
@@ -317,9 +385,9 @@
   function loop(now) {
     if (!visible || document.hidden) { running = false; return; }
     var ready = baked >= BAKE_SLICES || !bakeType;
-    if (!ready || reduceMotion) {
+    if (!ready || reduceMotion || interacting()) {             // full frame rate while rotating
       var done = render(now);
-      if (reduceMotion && done) { running = false; return; }   // one still frame is enough
+      if (reduceMotion && done && !interacting()) { running = false; return; }   // one still frame is enough
     } else if (now - last > 1000 / 30) { last = now; render(now); }   // cap at 30 fps
     requestAnimationFrame(loop);
   }
