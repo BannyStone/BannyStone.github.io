@@ -13,7 +13,6 @@
 <body>
   <div class="page{% if page.wide %} page--wide{% endif %}">
     <header class="site-header">
-      <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title }}</a>
       <nav>
         {% for item in site.nav %}
           {% assign href = item.url | relative_url %}
@@ -27,6 +26,7 @@
           {% endif %}
         {% endfor %}
       </nav>
+      <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title }}</a>
     </header>
 
     <main>

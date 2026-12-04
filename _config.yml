@@ -21,6 +21,8 @@ hero_animation: blackhole
 nav:
   - title: About
     url: /
+  - title: Research
+    url: /research/
   - title: Writing
     url: /blog/
 
