@@ -15,7 +15,7 @@ substack: "https://leizhou.substack.com"
 hero_image: ""
 hero_alt: ""
 # Animated alternative to a photo: "threebody", "blackhole", or "" for none (takes priority over hero_image)
-hero_animation: threebody
+hero_animation: blackhole
 
 # Header navigation
 nav:
