@@ -14,8 +14,8 @@ substack: "https://leizhou.substack.com"
 # Optional photo shown beside your intro on the homepage, e.g. /assets/img/hero.jpg
 hero_image: ""
 hero_alt: ""
-# Animated alternative to a photo: "blackhole", or "" for none (takes priority over hero_image)
-hero_animation: blackhole
+# Animated alternative to a photo: "threebody", "blackhole", or "" for none (takes priority over hero_image)
+hero_animation: threebody
 
 # Header navigation
 nav:

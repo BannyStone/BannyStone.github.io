@@ -13,9 +13,13 @@ layout: default
   </div>
   {% if has_image %}
   <figure class="hero{% if site.hero_animation and site.hero_animation != "" %} hero--animation{% endif %}">
-    {% if site.hero_animation == "blackhole" %}
-    <canvas data-blackhole role="img" aria-label="An animated black hole: a glowing accretion disk whose light bends over and under the dark shadow."></canvas>
-    <script src="{{ '/assets/js/blackhole.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+    {% if site.hero_animation and site.hero_animation != "" %}
+    {% case site.hero_animation %}
+      {% when "threebody" %}{% assign anim_label = "An animated three-body system: three stars chasing each other along a figure-eight orbit." %}
+      {% when "blackhole" %}{% assign anim_label = "An animated black hole: a glowing accretion disk whose light bends over and under the dark shadow." %}
+    {% endcase %}
+    <canvas data-{{ site.hero_animation }} role="img" aria-label="{{ anim_label }}"></canvas>
+    <script src="{{ '/assets/js/' | append: site.hero_animation | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
     {% else %}
     <img src="{{ site.hero_image | relative_url }}" alt="{{ site.hero_alt }}">
     {% endif %}
