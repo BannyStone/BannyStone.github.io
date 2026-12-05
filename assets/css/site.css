@@ -260,8 +260,9 @@ main > h1 + .post-list { margin-top: var(--space-md); }
 /* Phones: tighten header spacing so tabs, toggle and name stay on one line */
 @media (max-width: 26rem) {
   .site-header { gap: var(--space-xs); }
-  nav { column-gap: var(--space-sm); }
-  .header-right { gap: var(--space-xs); }
-  .theme-toggle { width: 1.75rem; height: 1.75rem; }
-  .wordmark { font-size: .85rem; }
+  nav { column-gap: .7rem; }
+  .nav-link { letter-spacing: .07em; }
+  .header-right { gap: .3rem; }
+  .theme-toggle { width: 1.6rem; height: 1.6rem; }
+  .wordmark { font-size: .8rem; letter-spacing: .08em; }
 }

@@ -25,6 +25,8 @@ nav:
     url: /research/
   - title: Writing
     url: /blog/
+  - title: CV
+    url: /cv.pdf   # public CV; replace this file to update it
 
 markdown: kramdown
 permalink: /blog/:year/:month/:title/
